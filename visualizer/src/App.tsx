@@ -58,7 +58,7 @@ function App() {
           <Environment preset="night" />
           <Grid infiniteGrid fadeDistance={4} sectionColor="#00f0ff" sectionThickness={1.5} cellColor="#0a192f" />
           
-          <UrdfArm telemetry={telemetry} />
+          <UrdfArm />
           <OrbitControls makeDefault />
         </Canvas>
       </Dashboard>

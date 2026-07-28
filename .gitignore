@@ -28,3 +28,11 @@ telemetry_log_*.csv
 # Cache
 __pycache__/
 
+# ROS 2 / colcon build output
+mime_ros2_ws/install/
+mime_ros2_ws/log/
+
+# Python virtualenvs
+.venv/
+venv/
+

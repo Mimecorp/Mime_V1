@@ -8,6 +8,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(moveit_msgs REQUIRED)
 
 # Need to find gRPC and Protobuf
 find_package(Protobuf REQUIRED)
@@ -48,6 +49,7 @@ target_include_directories(moveit_bridge_node PUBLIC
 ament_target_dependencies(moveit_bridge_node
   "rclcpp"
   "geometry_msgs"
+  "moveit_msgs"
 )
 
 target_link_libraries(moveit_bridge_node telemetry_grpc_proto)
@@ -55,6 +57,12 @@ target_link_libraries(moveit_bridge_node telemetry_grpc_proto)
 install(TARGETS
   moveit_bridge_node
   DESTINATION lib/${PROJECT_NAME}
+)
+
+install(DIRECTORY
+  config
+  launch
+  DESTINATION share/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)

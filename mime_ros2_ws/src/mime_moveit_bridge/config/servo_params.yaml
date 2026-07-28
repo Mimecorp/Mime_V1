@@ -1,0 +1,45 @@
+# MoveIt Servo config for the hardware-less Mime demo (Panda arm, mock_components).
+# Based on moveit_servo's panda_simulated_config.yaml, adjusted for this bridge's topics.
+
+publish_period: 0.01
+max_expected_latency: 0.1
+
+command_in_type: "speed_units"
+scale:
+  linear: 0.2
+  rotational: 0.8
+  joint: 0.5
+
+command_out_type: trajectory_msgs/JointTrajectory
+publish_joint_positions: true
+publish_joint_velocities: true
+publish_joint_accelerations: false
+
+use_smoothing: true
+smoothing_filter_plugin_name: "online_signal_smoothing::AccelerationLimitedPlugin"
+
+is_primary_planning_scene_monitor: true
+check_octomap_collisions: false
+
+move_group_name: panda_arm
+
+lower_singularity_threshold: 10.0
+hard_stop_singularity_threshold: 30.0
+leaving_singularity_threshold_multiplier: 2.0
+joint_limit_margins: [0.12]
+
+# pose_command_in_topic left at its default (~/pose_target_cmds -> /servo_node/pose_target_cmds);
+# moveit_bridge_node's target_pose_topic param must match this.
+cartesian_command_in_topic: ~/delta_twist_cmds
+joint_command_in_topic: ~/delta_joint_cmds
+joint_topic: /joint_states
+status_topic: ~/status
+command_out_topic: /panda_arm_controller/joint_trajectory
+
+# Disabled: this is a hardware-less visualization demo (no real arm to protect),
+# and the fake glove's fixed identity-quaternion orientation puts Panda's IK
+# solution near a self-collision, which otherwise halts all motion.
+check_collisions: false
+collision_check_rate: 10.0
+self_collision_proximity_threshold: 0.01
+scene_collision_proximity_threshold: 0.02
