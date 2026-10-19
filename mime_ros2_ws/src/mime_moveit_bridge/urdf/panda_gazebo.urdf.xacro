@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<!--
+  Panda arm for Gazebo Harmonic (gazebo branch).
+
+  Reuses moveit_resources_panda_description's xacro (which, unlike the plain
+  panda.urdf, has <inertial> blocks for every link - Gazebo drops massless links),
+  and swaps the mock_components ros2_control hardware for gz_ros2_control.
+
+  add_world_link:
+    true  -> root is a 'world' link fixed to panda_link0. Used by Gazebo (so the
+             base doesn't fall over) and robot_state_publisher (publishes world->panda_link0).
+    false -> root is panda_link0. Used by MoveIt Servo, because panda.srdf already
+             declares a world->panda_link0 virtual joint and the URDF root must be panda_link0.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="panda">
+    <xacro:arg name="add_world_link" default="true" />
+    <xacro:arg name="controllers_file" default="$(find mime_moveit_bridge)/config/gz_ros2_controllers.yaml" />
+    <xacro:arg name="initial_positions_file" default="$(find moveit_resources_panda_moveit_config)/config/initial_positions.yaml" />
+
+    <xacro:include filename="$(find moveit_resources_panda_description)/urdf/panda.urdf.xacro" />
+
+    <xacro:if value="$(arg add_world_link)">
+        <link name="world" />
+        <joint name="world_to_panda" type="fixed">
+            <parent link="world" />
+            <child link="panda_link0" />
+        </joint>
+    </xacro:if>
+
+    <xacro:property name="initial_positions_file" value="$(arg initial_positions_file)" />
+    <xacro:property name="initial_positions" value="${xacro.load_yaml(initial_positions_file)['initial_positions']}" />
+
+    <xacro:macro name="gz_arm_joint" params="name">
+        <joint name="${name}">
+            <command_interface name="position" />
+            <state_interface name="position">
+                <param name="initial_value">${initial_positions[name]}</param>
+            </state_interface>
+            <state_interface name="velocity" />
+        </joint>
+    </xacro:macro>
+
+    <ros2_control name="PandaGazeboSystem" type="system">
+        <hardware>
+            <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+        </hardware>
+        <xacro:gz_arm_joint name="panda_joint1" />
+        <xacro:gz_arm_joint name="panda_joint2" />
+        <xacro:gz_arm_joint name="panda_joint3" />
+        <xacro:gz_arm_joint name="panda_joint4" />
+        <xacro:gz_arm_joint name="panda_joint5" />
+        <xacro:gz_arm_joint name="panda_joint6" />
+        <xacro:gz_arm_joint name="panda_joint7" />
+        <!-- Fingers aren't driven by any controller in this demo; a position command
+             interface makes gz_ros2_control hold them at 0 instead of letting them slide.
+             finger_joint2 is a URDF mimic of finger_joint1, so it only gets state interfaces. -->
+        <joint name="panda_finger_joint1">
+            <command_interface name="position" />
+            <state_interface name="position">
+                <param name="initial_value">0.0</param>
+            </state_interface>
+            <state_interface name="velocity" />
+        </joint>
+        <joint name="panda_finger_joint2">
+            <state_interface name="position">
+                <param name="initial_value">0.0</param>
+            </state_interface>
+            <state_interface name="velocity" />
+        </joint>
+    </ros2_control>
+
+    <gazebo>
+        <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+            <parameters>$(arg controllers_file)</parameters>
+        </plugin>
+    </gazebo>
+</robot>
